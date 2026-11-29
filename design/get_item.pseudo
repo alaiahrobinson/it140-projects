@@ -1,33 +1,94 @@
-# Project One Get-Item Pseudocode
-#
-# Graded checkpoint: Module Five Project One
-# Later use: get-item and inventory design for M7 Project Two
-#
-# Review the course-provided get-item flowchart before completing this file.
-# Write pseudocode, not Python code. Use clear indentation and course-appropriate
-# keywords such as INPUT, OUTPUT, IF, ELSE, SET, ADD, or similar terms.
+# Get Item Pseudocode — The Forgotten Space Station
 
-START get_item
+# Purpose:
+# Validate the player's get command and add the current room's item to
+# inventory when the player requests the correct item.
 
-    # TODO 1: Identify the information the get-item process needs.
-    # Consider the current room, item in that room, and player's inventory.
+BEGIN GetItem
 
-    # TODO 2: Prompt for and receive the player's get-item command.
+    # The starting room and villain room do not contain collectible items.
+    IF current_room IS "Airlock" OR current_room IS "Reactor Chamber" THEN
+        DISPLAY "There is no item to collect in this room."
+        RETURN to MainGame
+    END IF
 
-    # TODO 3: Validate whether the requested item is available in the current
-    # room. Show the decision clearly.
+    # Check whether the current room still has an item.
+    IF current_room does NOT contain an uncollected item THEN
+        DISPLAY "There is no item to collect in this room."
+        DISPLAY "Inventory: " + inventory
+        RETURN to MainGame
+    END IF
 
-    # TODO 4: Describe what happens when the item request is valid.
-    # Include the inventory update and player output.
+    DISPLAY "You are in the " + current_room
+    DISPLAY "You see a " + item_in_current_room
+    DISPLAY "Enter your move: get item name"
 
-    # TODO 5: Describe what happens when the item request is invalid.
-    # Include the output the player should receive.
+    INPUT player_command
+    CONVERT player_command TO lowercase
+    REMOVE extra spaces from beginning and end of player_command
 
-    # TODO 6: Show how the process returns to or continues the larger gameplay
-    # loop after the command is handled.
+    # Validate that the player used the get command format.
+    WHILE player_command does NOT begin with "get "
 
-END get_item
+        DISPLAY "Invalid Input!"
+        DISPLAY "Use the format: get item name"
+        DISPLAY "Enter your move:"
+        INPUT player_command
+        CONVERT player_command TO lowercase
+        REMOVE extra spaces from beginning and end of player_command
+
+    END WHILE
+
+    # Extract the item name entered after the word get.
+    SET requested_item TO text after "get " in player_command
+    REMOVE extra spaces from requested_item
+
+    # Compare the requested item with the item in the current room.
+    IF requested_item MATCHES item_in_current_room THEN
+
+        IF item_in_current_room IS NOT already in inventory THEN
+
+            ADD item_in_current_room TO inventory
+            SET item_in_current_room TO empty
+            DISPLAY requested_item + " retrieved!"
+
+        ELSE
+
+            DISPLAY "You already have that item!"
+
+        END IF
+
+    ELSE
+
+        DISPLAY "Can't get " + requested_item + "!"
+        DISPLAY "You can only collect the item in your current room."
+        # Inventory and room contents remain unchanged.
+
+    END IF
+
+    # Show the updated game information.
+    DISPLAY "You are in the " + current_room
+    DISPLAY "Inventory: " + inventory
+
+    IF current_room contains an uncollected item THEN
+        DISPLAY "You see a " + item_in_current_room
+    END IF
+
+    RETURN to MainGame
+
+END GetItem
 
 
-# References
+## Input, validation, output, and control flow
+
+- **Input:** The player enters a command in the form `get item name`.
+- **Prompt:** The program displays the item available in the current room and asks the player to enter its name.
+- **Room validation:** An IF statement checks whether the current room contains an item. The Airlock and Reactor Chamber are handled as rooms without collectible items.
+- **Command validation:** A WHILE loop repeats the prompt if the player does not begin the command with `get `.
+- **Correct item:** If the requested name matches the item in the current room, the program adds it to inventory and removes it from the room.
+- **Incorrect item:** If the requested name does not match the room's item, the program displays `Can't get item name!` and leaves the inventory unchanged.
+- **Duplicate protection:** The program checks that the item is not already in inventory before adding it.
+- **Output:** The program displays the current room and updated inventory after the attempt.
+- **Program flow:** After the item action, control returns to the main game loop so the player can move or try another command.
+
 
